@@ -1,0 +1,117 @@
+db.host: localhost
+db.username: root
+db.password: root12345
+
+server:
+  port: 6767
+  compression:
+    enabled: true
+  error:
+    include-message: always
+    include-binding-errors: always
+
+
+spring:
+   application:
+      name: governance-service
+   datasource:
+      url: jdbc:mysql://${db.host}:3306/lumi-core-governance-service?createDatabaseIfNotExist=true
+      username: ${db.username}
+      password: ${db.password}
+   pathfinder:
+      datasource:
+         url: ${spring.datasource.url}
+         username: ${spring.datasource.username}
+         password: ${spring.datasource.password}
+   jpa:
+      properties:
+         hibernate:
+
+            session_events:
+               log:
+                  queries_slower_than_ms: 50
+   security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://keycloak.staging.lumirental.com/realms/lumi
+          audiences: lumi
+                  
+# Redis Configuration
+   redis:
+     host: localhost
+     port: 6379
+     timeout: 2000ms
+     lettuce:
+       pool:
+         max-active: 8
+         max-idle: 8
+         min-idle: 0
+         max-wait: -1ms
+  
+  # Cache Configuration
+   cache:
+     type: redis
+     redis:
+       time-to-live: 3600000  # 1 hour
+       cache-null-values: false
+                    
+## Logging Config
+logging:
+   level:
+      org.hibernate.SQL: DEBUG
+      org.hibernate.orm.jdbc.bind: TRACE
+      org.hibernate.stat: DEBUG
+      org.hibernate.SQL_SLOW: DEBUG
+
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+
+# External Services
+external-services:
+   rule-service:
+      url: http://localhost:8082
+   user-service:
+      url: http://localhost:8083
+   admin-service:
+      url: http://localhost:8084
+   notification-service:
+      url: http://localhost:8085
+
+
+# Approval Configuration
+approval:
+   default-timeout-hours: 24
+   reminder-interval-hours: 4
+   escalation-interval-hours: 2
+   max-escalations: 3
+   
+   
+temporal:
+  server:
+    host: localhost
+    port: 7233
+  namespace: default
+  task-queue: approval-task-queue
+  workflow:
+    execution-timeout: 48h
+    task-timeout: 5m
+  activity:
+    start-to-close-timeout: 5m
+    schedule-to-close-timeout: 10m
+    retry:
+      initial-interval: 10s
+      maximum-interval: 60s
+      backoff-coefficient: 2.0
+      maximum-attempts: 3
+   
